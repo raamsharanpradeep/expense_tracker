@@ -1,0 +1,38 @@
+[
+  {
+    "category": "food",
+    "amount": 15000
+  },
+  {
+    "category": "transport",
+    "amount": 1500
+  },
+  {
+    "category": "shopping",
+    "amount": 45000
+  },
+  {
+    "category": "housing",
+    "amount": 42000
+  },
+  {
+    "category": "utilities",
+    "amount": 5000
+  },
+  {
+    "category": "health",
+    "amount": 988
+  },
+  {
+    "category": "entertainment",
+    "amount": 1000
+  },
+  {
+    "category": "groceries",
+    "amount": 2200
+  },
+  {
+    "category": "other",
+    "amount": 8000
+  }
+]
