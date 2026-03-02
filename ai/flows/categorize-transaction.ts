@@ -1,15 +1,4 @@
 'use server';
-
-/**
- * @fileOverview This file defines a Genkit flow for categorizing transactions based on user descriptions and past categorizations.
- *
- * The flow uses a prompt to instruct the LLM to categorize a transaction description, taking into account example transactions provided by the user.
- *
- * - categorizeTransaction - A function that categorizes a transaction.
- * - CategorizeTransactionInput - The input type for the categorizeTransaction function.
- * - CategorizeTransactionOutput - The return type for the categorizeTransaction function.
- */
-
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { CATEGORIES } from '@/lib/categories';
