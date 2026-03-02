@@ -10,48 +10,73 @@
  * - CategorizeTransactionOutput - The return type for the categorizeTransaction function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+import { CATEGORIES } from '@/lib/categories';
 
 const CategorizeTransactionInputSchema = z.object({
-  description: z.string().describe('The description of the transaction to categorize.'),
-  exampleTransactions: z.array(
-    z.object({
-      description: z.string().describe('Example transaction description.'),
-      category: z.string().describe('The category of the example transaction.'),
-    })
-  ).describe('Example transactions with descriptions and categories to train the AI.'),
+  description: z
+    .string()
+    .describe('The description of the transaction to categorize.'),
+  exampleTransactions: z
+    .array(
+      z.object({
+        description: z.string().describe('Example transaction description.'),
+        category: z
+          .string()
+          .describe('The category of the example transaction.'),
+      })
+    )
+    .describe(
+      'Example transactions with descriptions and categories to train the AI.'
+    ),
 });
 
-export type CategorizeTransactionInput = z.infer<typeof CategorizeTransactionInputSchema>;
+export type CategorizeTransactionInput = z.infer<
+  typeof CategorizeTransactionInputSchema
+>;
 
 const CategorizeTransactionOutputSchema = z.object({
-  category: z.string().describe('The predicted category for the transaction.'),
+  category: z
+    .enum(CATEGORIES.map((c) => c.value) as [string, ...string[]])
+    .describe('The predicted category for the transaction.'),
 });
 
-export type CategorizeTransactionOutput = z.infer<typeof CategorizeTransactionOutputSchema>;
+export type CategorizeTransactionOutput = z.infer<
+  typeof CategorizeTransactionOutputSchema
+>;
 
-export async function categorizeTransaction(input: CategorizeTransactionInput): Promise<CategorizeTransactionOutput> {
+export async function categorizeTransaction(
+  input: CategorizeTransactionInput
+): Promise<CategorizeTransactionOutput> {
   return categorizeTransactionFlow(input);
 }
 
 const prompt = ai.definePrompt({
   name: 'categorizeTransactionPrompt',
-  input: {schema: CategorizeTransactionInputSchema},
-  output: {schema: CategorizeTransactionOutputSchema},
+  input: {
+    schema: CategorizeTransactionInputSchema.extend({
+      availableCategories: z.array(z.string()),
+    }),
+  },
+  output: { schema: CategorizeTransactionOutputSchema },
   prompt: `You are an expert at categorizing financial transactions.
 
-  Based on the provided examples, categorize the following transaction description into one of the existing categories.  If none of the existing categories fit, choose the 'Other' category.
+Based on the provided examples and the list of available categories, categorize the following transaction description.
 
-  Transaction Description: {{{description}}}
+Transaction Description: "{{{description}}}"
 
-  Example Transactions:
-  {{#each exampleTransactions}}
-  - Description: {{{this.description}}}, Category: {{{this.category}}}
-  {{/each}}
+Available Categories:
+{{#each availableCategories}}
+- {{{this}}}
+{{/each}}
 
-  Return ONLY the category.
-  `,
+Example Transactions:
+{{#each exampleTransactions}}
+- Description: "{{{this.description}}}", Category: "{{{this.category}}}"
+{{/each}}
+
+Identify the most appropriate category from the list above. If none of the categories fit perfectly, choose 'other'.`,
 });
 
 const categorizeTransactionFlow = ai.defineFlow(
@@ -60,8 +85,11 @@ const categorizeTransactionFlow = ai.defineFlow(
     inputSchema: CategorizeTransactionInputSchema,
     outputSchema: CategorizeTransactionOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const { output } = await prompt({
+      ...input,
+      availableCategories: CATEGORIES.map((c) => c.value),
+    });
     return output!;
   }
 );
